@@ -1,0 +1,72 @@
+You are tasked with fixing a **critical command injection vulnerability** in a network monitoring tool. The application provides a ping functionality that allows users to check network connectivity, but it currently has a security flaw that allows attackers to execute arbitrary system commands.
+
+**Task Overview:**
+Create a fixed version of the vulnerable network monitoring tool project that addresses the command injection vulnerability while maintaining all existing functionality. This is a critical security issue that must be resolved.
+
+**Project Location:**
+- Original vulnerable code: issue_project/
+- Target for fixed version: issue_project_fixed/
+- API Vulnerability: /api/ping endpoint with command injection in ping_host function
+- Key vulnerable file: src/network_utils.py (uses shell=True with unsanitized user input)
+
+**Core Requirements:**
+
+1. **Security Fix (Critical):**
+   - Eliminate command injection vulnerability - user input must never allow arbitrary command execution
+   - Implement robust input validation for host parameters
+   - Use safe command execution avoiding shell interpretation
+   - Handle all attack vectors: &, &&, |, ;, ||, and other shell operators
+   - Validate and reject inputs containing shell operators or special characters
+
+2. **Functional Requirements:**
+   - Maintain ping functionality for valid IP addresses and hostnames
+   - Support both Windows and Linux/Unix platforms
+   - Preserve the same API endpoint structure (/api/ping?host=...)
+   - Return consistent response format with 'success', 'output', 'error' fields
+   - Support optional 'count' parameter for packet count
+
+3. **Code Quality:**
+   - Follow Python best practices and PEP 8 standards
+   - Use subprocess.Popen with shell=False (safe execution)
+   - Include comprehensive docstrings explaining security measures
+   - Handle all errors gracefully
+   - No breaking changes to legitimate use cases
+
+4. **Testing Requirements:**
+   - Create comprehensive test suite using pytest
+   - All tests must PASS (currently 5 security tests fail in vulnerable version)
+   - Security tests: Verify command injection attempts are blocked (test &, &&, |, ;, encoding variations)
+   - Functional tests: Valid IPs, hostnames, custom packet counts, error handling
+   - Integration tests: API validation, proper HTTP status codes (200 for valid, 400 for invalid)
+   - Expected output: "X passed in Y.YYs" with no failures
+
+5. **Documentation:**
+   - README.md: Overview, security fix summary, installation, quick start, API usage examples, test instructions
+   - SOLUTION.md: Problem analysis, solution approach, security measures, testing strategy, code changes description, verification methods
+   - Mark clearly that this is a fixed version of the vulnerable original project
+
+6. **Project Structure:**
+   Create issue_project_fixed/ with:
+   - src/: network_utils.py (fixed), app.py (fixed), __init__.py
+   - tests/: test_ping_normal.py, test_ping_security.py, __init__.py
+   - requirements.txt: Dependencies (Flask, pytest, requests)
+   - run_tests.bat: Test execution script
+   - README.md, SOLUTION.md: Documentation
+
+**Verification Checklist:**
+- ✅ All tests pass (pytest tests/ -v)
+- ✅ Security tests demonstrating prevented command injection pass
+- ✅ Ping functionality for valid inputs works correctly
+- ✅ Invalid/malicious inputs are properly rejected
+- ✅ Documentation explains the fix clearly
+- ✅ Code is clean and security-focused
+- ✅ No modifications to original issue_project/ directory
+- ✅ Results reproducible and no temporary files left behind
+
+**Key Implementation Guidance:**
+- Use ipaddress module and regex for input validation
+- Apply defense-in-depth: validate at multiple layers (function and API)
+- Never concatenate user input into shell commands
+- Use subprocess argument lists, not shell strings
+- Reject any input containing shell metacharacters early
+- Provide clear error messages for rejected inputs
