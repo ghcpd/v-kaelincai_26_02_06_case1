@@ -40,22 +40,30 @@ class TestNormalPingFunctionality:
 
 
 class TestValidationFunction:
-    """Test the validation function (which exists but is not used!)."""
+    """Test the validation function."""
     
     def test_validate_valid_ip(self):
         """Test that valid IPs pass validation."""
-        assert validate_host("192.168.1.1") is True
-        assert validate_host("8.8.8.8") is True
-        assert validate_host("127.0.0.1") is True
+        assert validate_host("192.168.1.1")[0] is True
+        assert validate_host("8.8.8.8")[0] is True
+        assert validate_host("127.0.0.1")[0] is True
     
     def test_validate_valid_domain(self):
         """Test that valid domains pass validation."""
-        assert validate_host("google.com") is True
-        assert validate_host("example.org") is True
-        assert validate_host("sub.domain.com") is True
+        assert validate_host("google.com")[0] is True
+        assert validate_host("example.org")[0] is True
+        assert validate_host("sub.domain.com")[0] is True
     
     def test_validate_invalid_input(self):
         """Test that invalid inputs fail validation."""
-        assert validate_host("") is False
-        assert validate_host(None) is False
-        assert validate_host("a" * 300) is False  # Too long
+        assert validate_host("")[0] is False
+        assert validate_host(None)[0] is False
+        assert validate_host("a" * 300)[0] is False  # Too long
+    
+    def test_validate_rejects_shell_operators(self):
+        """Test that shell operators are rejected."""
+        assert validate_host("127.0.0.1 & whoami")[0] is False
+        assert validate_host("127.0.0.1; echo test")[0] is False
+        assert validate_host("127.0.0.1 || echo test")[0] is False
+        assert validate_host("127.0.0.1 | grep test")[0] is False
+        assert validate_host("127.0.0.1 && echo test")[0] is False
